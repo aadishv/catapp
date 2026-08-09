@@ -582,9 +582,9 @@ fn encode_photo(bytes: &[u8], args: &Args) -> Result<EncodedPhoto> {
         bail!("invalid or excessive dimensions: {raw_width}x{raw_height} ({pixels} pixels)");
     }
 
-    let image = ImageReader::new(Cursor::new(bytes))
-        .with_guessed_format()?
-        .decode()?;
+    let mut image_reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?;
+    image_reader.no_limits();
+    let image = image_reader.decode()?;
     let image = apply_exif_orientation(image, exif_orientation(bytes));
     let rgba = image.to_rgba8();
     let width = rgba.width();
