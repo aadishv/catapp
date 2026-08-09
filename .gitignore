@@ -6,3 +6,5 @@ dist/
 
 # Rust ingest build output
 /ingest/target/
+.vercel
+.env*

@@ -1,0 +1,13 @@
+.git
+.vercel
+.env*
+node_modules
+.output
+.vinxi
+embed
+ingest
+client/node_modules
+client/.env*
+client/.output
+client/.vinxi
+client/.vercel

@@ -1,7 +1,9 @@
 import {
   createSignal,
   createMemo,
+  createEffect,
   For,
+  Index,
   Show,
   onMount,
   onCleanup,
@@ -131,18 +133,18 @@ export function MasonryGrid(props: Props) {
                         "padding-bottom": `${GAP}px`,
                       }}
                     >
-                      <For each={r().photos}>
+                      <Index each={r().photos}>
                         {(lp) => (
                           <PhotoCell
-                            photo={lp.photo}
-                            width={lp.width}
+                            photo={lp().photo}
+                            width={lp().width}
                             height={r().height}
                             onClick={() =>
-                              props.onSelect(lp.photo, lp.globalIndex)
+                              props.onSelect(lp().photo, lp().globalIndex)
                             }
                           />
                         )}
-                      </For>
+                      </Index>
                     </div>
                   )}
                 </Show>
@@ -164,6 +166,19 @@ type CellProps = {
 
 function PhotoCell(props: CellProps) {
   const [loaded, setLoaded] = createSignal(false);
+  let photoId = props.photo.id;
+
+  // Layout updates replace the photo metadata objects while the same images are
+  // still on screen. Keep each cell mounted by position, and only restart its
+  // fade when that position genuinely receives a different photo.
+  createEffect(() => {
+    const nextPhotoId = props.photo.id;
+    if (nextPhotoId !== photoId) {
+      photoId = nextPhotoId;
+      setLoaded(false);
+    }
+  });
+
   // Use small (aspect-ratio preserving) if available, else thumb
   const src = () => photoUrl(props.photo.small ?? props.photo.thumb);
   const placeholder = () => placeholderDataUrl(props.photo.placeholder);

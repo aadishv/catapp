@@ -12,7 +12,8 @@ function endpoint(path: string): URL {
   if (!SEARCH_API_ORIGIN) {
     throw new Error("Search is not configured");
   }
-  return new URL(path, `${SEARCH_API_ORIGIN}/`);
+  const base = new URL(SEARCH_API_ORIGIN, window.location.origin);
+  return new URL(path, `${base.toString().replace(/\/$/, "")}/`);
 }
 
 export const vectorSearch = {
