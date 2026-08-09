@@ -15,16 +15,12 @@ export type VectorHit = { photo_id: string; score: number };
 export type VectorTiming = { embedMs: number; searchMs: number };
 export type VectorResult = { results: VectorHit[]; timing: VectorTiming };
 
-export type WorkerMsg =
-  | { type: "ready"; count: number }
-  | { type: "progress"; stage: "model" | "index"; percent: number }
-  | { type: "result"; id: number; results: VectorHit[]; timing: VectorTiming }
-  | { type: "error"; id?: number; message: string };
+export const CDN_ORIGIN = "https://cdn.catapp.aadishv.dev";
 
-/** Resolve a Lychee storage path to a full URL. */
+/** Resolve an S3 object key served by the public CDN. */
 export function photoUrl(path: string | undefined): string | undefined {
   if (!path) return undefined;
-  return `/uploads/${path}`;
+  return new URL(path, `${CDN_ORIGIN}/`).toString();
 }
 
 export function placeholderDataUrl(b64: string | undefined): string | undefined {

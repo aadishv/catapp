@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 base=${CATAPP_INGEST_BASE:-/home/ec2-user/cat-download}
-ingest_dir=${CATAPP_INGEST_DIR:-/home/ec2-user/catapp-tools/cat-ingest}
+ingest_dir=${CATAPP_INGEST_DIR:-/home/ec2-user/catapp/ingest}
 bucket=${CATAPP_BUCKET:?Set CATAPP_BUCKET}
 region=${AWS_REGION:-us-east-1}
 prefix=${CATAPP_PHOTO_PREFIX:-photos}

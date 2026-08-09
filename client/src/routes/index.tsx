@@ -1,4 +1,4 @@
-import { createSignal, createResource, Show, createMemo, onMount, onCleanup } from "solid-js";
+import { createSignal, Show, createMemo, onMount, onCleanup } from "solid-js";
 import { MasonryGrid } from "~/components/MasonryGrid";
 import { SearchBar } from "~/components/SearchBar";
 import { Lightbox } from "~/components/Lightbox";
@@ -6,13 +6,14 @@ import type { Photo, VectorHit } from "~/types";
 import { loadPhotoIndex, shufflePhotoIndex } from "~/services/photo-index";
 
 export default function Home() {
-  const [photos, { mutate }] = createResource(loadPhotoIndex);
+  const [photos, setPhotos] = createSignal<Photo[]>([]);
+  const [loading, setLoading] = createSignal(true);
+  const [loadError, setLoadError] = createSignal<string | null>(null);
   const [hits, setHits] = createSignal<VectorHit[] | null>(null);
   const [lightboxIndex, setLightboxIndex] = createSignal<number | null>(null);
 
   const visiblePhotos = createMemo<Photo[]>(() => {
     const all = photos();
-    if (!all) return [];
     const h = hits();
     if (!h) return all;
     const byId = new Map<string, Photo>(all.map((p) => [p.id, p]));
@@ -35,14 +36,20 @@ export default function Home() {
 
   const shuffle = () => {
     const all = photos();
-    if (!all) return;
-    void shufflePhotoIndex(all).then(mutate);
+    if (all.length === 0) return;
+    void shufflePhotoIndex(all).then(setPhotos);
     setLightboxIndex(null);
   };
 
   let focusSearch: (() => void) | undefined;
 
   onMount(() => {
+    void loadPhotoIndex((batch) => {
+      setPhotos((current) => (current.length === 0 ? batch : [...current, ...batch]));
+    })
+      .catch((error: unknown) => setLoadError(error instanceof Error ? error.message : String(error)))
+      .finally(() => setLoading(false));
+
     const handler = (e: KeyboardEvent) => {
       if (lightboxIndex() !== null) return;
       const meta = e.metaKey || e.ctrlKey;
@@ -94,25 +101,25 @@ export default function Home() {
       </div>
 
       {/* Grid — padded below the bar */}
-      <Show when={photos.error}>
+      <Show when={loadError()}>
         <div style={{ display: "flex", "align-items": "center", "justify-content": "center", height: "100%", "font-size": "13px", color: "var(--fg-dim)" }}>
           failed to load
         </div>
       </Show>
 
-      <Show when={photos.loading}>
-        <div style={{ display: "flex", "align-items": "center", "justify-content": "center", height: "100%", "font-size": "13px", color: "var(--fg-faint)" }}>
-          loading…
-        </div>
-      </Show>
-
-      <Show when={photos() && !photos.loading}>
+      <Show when={photos().length > 0}>
         <div style={{ position: "fixed", top: "48px", left: 0, right: 0, bottom: 0 }}>
           <MasonryGrid
             photos={visiblePhotos()}
             topPadding={0}
             onSelect={(_photo, index) => setLightboxIndex(index)}
           />
+        </div>
+      </Show>
+
+      <Show when={loading() && photos().length === 0}>
+        <div style={{ display: "flex", "align-items": "center", "justify-content": "center", height: "100%", "font-size": "13px", color: "var(--fg-faint)" }}>
+          loading…
         </div>
       </Show>
 

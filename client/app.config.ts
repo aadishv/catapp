@@ -4,13 +4,18 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   ssr: false,
   server: {
-    preset: "node-server",
+    preset: "static",
     prerender: {
       routes: ["/"],
     },
   },
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      watch: {
+        ignored: ["**/embed/runtime/**"],
+      },
+    },
     worker: {
       format: "es",
     },

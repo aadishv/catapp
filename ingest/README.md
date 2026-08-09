@@ -51,4 +51,4 @@ Do not commit URL lists, AWS credentials, archives, SQLite checkpoints, logs, or
 
 ## CLIP follow-up
 
-See [`../../docs/orin-clip-embeddings-runbook.md`](../../docs/orin-clip-embeddings-runbook.md) for the gated Jetson Orin Nano plan to produce the search embeddings after ingestion.
+See [`../embed/orin-clip-embeddings-runbook.md`](../embed/orin-clip-embeddings-runbook.md) for the gated Jetson Orin Nano plan to produce the search embeddings after ingestion.

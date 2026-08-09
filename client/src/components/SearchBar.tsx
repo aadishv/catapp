@@ -11,28 +11,29 @@ export function SearchBar(props: Props) {
   const [query, setQuery] = createSignal("");
   const [searching, setSearching] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
-  const [workerStarted, setWorkerStarted] = createSignal(false);
+  const [searchStarted, setSearchStarted] = createSignal(false);
 
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let inputRef!: HTMLInputElement;
 
-  onMount(() => props.registerFocus?.(() => { inputRef.focus(); inputRef.select(); }));
+  onMount(() => {
+    props.registerFocus?.(() => { inputRef.focus(); inputRef.select(); });
+    ensureSearch();
+  });
 
   const stage = loadStage;
 
   const statusText = (): string | null => {
     if (error()) return error();
     if (searching()) return "searching…";
-    if (stage() === "model" || stage() === "index") return "loading…";
+    if (stage() === "loading") return "connecting to search…";
     return null;
   };
 
-  const ensureWorker = () => {
-    if (!workerStarted()) {
-      setWorkerStarted(true);
-      vectorSearch.init().catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : String(e)),
-      );
+  const ensureSearch = () => {
+    if (!searchStarted()) {
+      setSearchStarted(true);
+      vectorSearch.init().catch(() => setError("search offline"));
     }
   };
 
@@ -47,7 +48,7 @@ export function SearchBar(props: Props) {
       const { results } = await vectorSearch.search(q.trim());
       props.onResults(results);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError("search offline");
     } finally {
       setSearching(false);
     }
@@ -56,7 +57,7 @@ export function SearchBar(props: Props) {
   const handleInput = (e: InputEvent) => {
     const val = (e.currentTarget as HTMLInputElement).value;
     setQuery(val);
-    ensureWorker();
+    ensureSearch();
     if (debounceTimer) clearTimeout(debounceTimer);
     if (!val.trim()) { props.onResults(null); return; }
     debounceTimer = setTimeout(() => void runSearch(val), 400);
@@ -77,8 +78,9 @@ export function SearchBar(props: Props) {
           class="search-input"
           value={query()}
           onInput={handleInput}
-          onFocus={ensureWorker}
-          placeholder="search"
+          onFocus={ensureSearch}
+          placeholder={error() ? "search unavailable" : "search"}
+          disabled={Boolean(error()) || stage() === "loading"}
           autocomplete="off"
           spellcheck={false}
         />
