@@ -5,3 +5,6 @@ dist/
 
 # generated at deploy time from SQLite
 public/index.json
+
+# Rust ingest build output
+/tools/cat-ingest/target/
