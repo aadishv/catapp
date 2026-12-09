@@ -11,14 +11,6 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
-    server: {
-      watch: {
-        ignored: ["**/embed/runtime/**"],
-      },
-    },
-    worker: {
-      format: "es",
-    },
     build: {
       target: "esnext",
     },

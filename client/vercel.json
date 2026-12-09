@@ -1,8 +1,0 @@
-{
-  "rewrites": [
-    {
-      "source": "/api/search/:path*",
-      "destination": "https://orin.tail86d5df.ts.net:8443/:path*"
-    }
-  ]
-}

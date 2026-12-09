@@ -11,10 +11,6 @@ export type Photo = {
   placeholder?: string;
 };
 
-export type VectorHit = { photo_id: string; score: number };
-export type VectorTiming = { embedMs: number; searchMs: number };
-export type VectorResult = { results: VectorHit[]; timing: VectorTiming };
-
 export const CDN_ORIGIN = "https://cdn.catapp.aadishv.dev";
 
 /** Resolve an S3 object key served by the public CDN. */
